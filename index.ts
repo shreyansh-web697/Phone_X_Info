@@ -1,33 +1,43 @@
 import Vue from "vue";
-import VueRouter from "vue-router";
-import Scan from "../views/Scan.vue";
-import Number from "../views/Number.vue";
-import NotFound from "../views/NotFound.vue";
+import Vuex, { Store } from "vuex";
 
-Vue.use(VueRouter);
+Vue.use(Vuex);
 
-const routes = [
-  {
-    path: "/",
-    name: "Scan",
-    component: Scan,
-  },
-  {
-    path: "/numbers/:number",
-    name: "Number",
-    component: Number,
-  },
-  {
-    path: "*",
-    name: "NotFound",
-    component: NotFound,
-  },
-];
+interface ErrorAlert {
+  message: string;
+}
 
-const router = new VueRouter({
-  mode: "hash",
-  base: process.env.BASE_URL,
-  routes,
+interface StoreInterface {
+  number: string;
+  errors: ErrorAlert[];
+}
+
+const store: Store<StoreInterface> = new Vuex.Store({
+  state: {
+    number: "",
+    errors: [] as ErrorAlert[],
+  },
+  mutations: {
+    pushError(state, error: ErrorAlert): void {
+      state.errors.push(error);
+    },
+    setNumber(state, number: string): void {
+      state.number = number;
+    },
+    resetState(state) {
+      state.number = "";
+      state.errors = [];
+
+      return state;
+    },
+  },
+  getters: {},
+  actions: {
+    resetState(context): void {
+      context.commit("resetState");
+    },
+  },
+  modules: {},
 });
 
-export default router;
+export default store;
